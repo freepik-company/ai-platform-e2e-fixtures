@@ -15,6 +15,7 @@ below). Keep filenames stable because CI consumers address them directly.
 | `image.jpg` | JPEG image input | `e4ff86eabe7bd3a92442aac2999fc5a01de332f2ea33ab0d03042473984d4ba9` |
 | `mask.png` | Grayscale binary mask | `496c90e4057a50adf49ee60b937c1b1c8d527e1ef12e7a874546ec46c44ff2c0` |
 | `audio.mp3` | Three-second 440 Hz audio input | `6b8586fe1982e18d50521226583a5520f11c87044d7873992ea445b50104411f` |
+| `audio-6s.mp3` | Six-second 440 Hz audio input, for endpoints that reject audio under 5 s (for example fal MiniMax lip-sync) (94 KB) | `913fa59e9f80761512ec8637e7ab5464d93480f3dda88ec4b946c9155ea7b496` |
 | `video.mp4` | Three-second H.264/AAC video input | `2ffd8d2791d6349984f95ec54f3c5471de11ec490c52220280f71596fe034cca` |
 | `face.jpg` | 768x768 JPEG portrait of a synthetic adult, face clearly visible (50 KB) | `06ea0290f7d554b3661e9d5d5684cc2c6ade0557121af45ec20c879a2f7d091d` |
 | `face.mp4` | Four-second 720x720 24 fps H.264 video, no audio, of a synthetic adult talking to camera (229 KB) | `7ab0054e7b23e207474cc9ae9bcecee7ebfbbdb613c8f4e44d809a8bf8efd46b` |
@@ -28,6 +29,22 @@ portraits (about 1.3 MB each), which are kept at full size so they stay
 byte-identical to their Commons originals (see *Moderation-refusal fixtures*).
 Any replacement must preserve the media contract and update both this table and
 every downstream integrity check.
+
+## Six-second audio
+
+`audio-6s.mp3` exists because some endpoints reject audio shorter than 5 s
+(fal MiniMax lip-sync answers 422 "Audio duration must be between 5 and 900
+seconds"), and `audio.mp3` is 3 s. It is a synthetic 440 Hz sine tone, made with
+ffmpeg:
+
+```sh
+ffmpeg -f lavfi -i "sine=frequency=440:duration=6:sample_rate=44100" -ac 1 \
+  -c:a libmp3lame -b:a 128k -map_metadata -1 -fflags +bitexact -flags:a +bitexact \
+  -id3v2_version 0 -write_xing 0 audio-6s.mp3
+```
+
+As for the other files, the encoder build can change the bytes, so `SHA256SUMS`
+is the contract.
 
 ## Generated faces
 
